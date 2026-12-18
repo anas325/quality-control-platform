@@ -2,6 +2,8 @@
 
 Kappa architecture: one streaming code path; reprocessing = replay the Kafka log.
 
+![alt text](image.png)
+
 ```
 NYC TLC parquet ──replay_producer──▶ Kafka rides.bookings ──▶ Spark stream_rides ──▶ Postgres serving.zone_demand_hourly
                                                           └──▶ MinIO bronze/rides
