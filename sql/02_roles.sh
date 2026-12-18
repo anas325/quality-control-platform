@@ -12,6 +12,7 @@ GRANT SELECT ON ops.drivers TO debezium;
 CREATE ROLE analyst WITH LOGIN PASSWORD '${ANALYST_PASSWORD}';
 GRANT USAGE ON SCHEMA serving, ref TO analyst;
 GRANT SELECT ON serving.zone_demand_hourly, serving.zone_demand_history,
-                serving.v_zone_supply, serving.v_zone_tension, ref.zones TO analyst;
+                serving.v_zone_supply, serving.v_zone_tension, serving.v_demand_features,
+                ref.zones, ref.weather_hourly, ref.holidays TO analyst;
 REVOKE ALL ON SCHEMA ops FROM analyst;
 EOSQL

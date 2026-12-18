@@ -20,6 +20,9 @@ docker compose run --rm tools python /app/scripts/init_lake.py   # create S3 buc
 # 1. batch backfill (run first, it loads ref.zones)
 docker compose exec spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --executor-memory 2g --py-files /opt/jobs/common.py /opt/jobs/batch_history.py
 
+# 1b. weather (Open-Meteo) + NY/US holidays -> ref.weather_hourly, ref.holidays
+docker compose run --rm tools python /app/scripts/load_context.py
+
 # 2. streaming jobs (one terminal each, or add -d to exec)
 docker compose exec -d spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --total-executor-cores 1 --executor-memory 1g --py-files /opt/jobs/common.py /opt/jobs/stream_drivers.py
 docker compose exec -d spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --total-executor-cores 2 --executor-memory 1g --py-files /opt/jobs/common.py /opt/jobs/stream_rides.py
@@ -53,4 +56,5 @@ Both schemes coexist in `serving.zone_demand_hourly` (`zone_scheme` column).
 ## Notes
 - Dev credentials are defaults in `docker-compose.yml`; override via `.env`.
 - Timestamps: TLC times are NYC local; treated as naive/UTC consistently end to end.
-- Not done yet (next steps): weather + holidays, MLlib/MLflow, dashboard.
+- Weather + holidays: `ref.weather_hourly`, `ref.holidays`, joined in view `serving.v_demand_features` (ML base). On an existing DB volume, apply the new DDL from `sql/01_schema.sql` by hand (init scripts only run on a fresh volume).
+- Not done yet (next steps): MLlib/MLflow (lags + rolling means), dashboard.

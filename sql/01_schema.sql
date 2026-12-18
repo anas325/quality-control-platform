@@ -34,6 +34,20 @@ CREATE TABLE ref.zones (
     service_zone text
 );
 
+-- Context data (demand drivers). Times are NYC local, naive, like the TLC timestamps.
+CREATE TABLE ref.weather_hourly (
+    hour_start       timestamp PRIMARY KEY,
+    temperature_c    double precision,
+    precipitation_mm double precision,
+    snowfall_cm      double precision,
+    wind_kmh         double precision,
+    weather_code     integer
+);
+CREATE TABLE ref.holidays (
+    holiday_date date PRIMARY KEY,
+    name         text NOT NULL
+);
+
 -- --------------------------------------------------------------------- serving
 -- Streaming output (Kappa path). zone_scheme lets two zone definitions co-exist,
 -- which is what the "change the zoning, replay Kafka" demo uses.
@@ -92,3 +106,15 @@ SELECT z.location_id AS zone_id, z.zone, z.borough, d.window_start,
 FROM d
 JOIN ref.zones z ON z.location_id = d.zone_id
 LEFT JOIN serving.v_zone_supply s ON s.zone_id = d.zone_id;
+
+-- ML-ready base: hourly demand + calendar + weather (lags/rolling means are added in Spark MLlib).
+CREATE VIEW serving.v_demand_features AS
+SELECT h.zone_id, h.hour_start, h.rides,
+       extract(hour FROM h.hour_start)::int AS hour_of_day,
+       extract(isodow FROM h.hour_start)::int AS day_of_week,
+       extract(isodow FROM h.hour_start) >= 6 AS is_weekend,
+       (hd.holiday_date IS NOT NULL) AS is_holiday,
+       w.temperature_c, w.precipitation_mm, w.snowfall_cm, w.wind_kmh, w.weather_code
+FROM serving.zone_demand_history h
+LEFT JOIN ref.weather_hourly w ON w.hour_start = h.hour_start
+LEFT JOIN ref.holidays hd ON hd.holiday_date = h.hour_start::date;
