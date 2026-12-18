@@ -81,12 +81,12 @@ def upsert(batch_df, batch_id):
 
 
 ckpt = f"{LAKE}/checkpoints/rides_{args.scheme}"
-q1 = (agg.writeStream.outputMode("update").foreachBatch(upsert)
+q1 = (agg.writeStream.queryName(f"rides_{args.scheme}").outputMode("update").foreachBatch(upsert)
       .option("checkpointLocation", ckpt + "/serving").trigger(processingTime="5 seconds").start())
 
 if not args.no_bronze:   # raw events kept (zone ids only) for batch/ML reuse; expires via MinIO lifecycle
     (events.withColumn("pickup_date", F.to_date("pickup_ts"))
-     .writeStream.format("parquet").partitionBy("pickup_date")
+     .writeStream.queryName("rides_bronze").format("parquet").partitionBy("pickup_date")
      .option("path", f"{LAKE}/bronze/rides").option("checkpointLocation", ckpt + "/bronze")
      .trigger(processingTime="30 seconds").start())
 

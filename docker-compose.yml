@@ -162,7 +162,44 @@ services:
       - ./scripts:/app/scripts:ro
       - ./data:/data
 
+  # --------------------------------------------------------------- Monitoring
+  pipeline-exporter:
+    build: ./docker/tools
+    image: urbanflow-tools
+    command: python /app/monitoring/exporter.py
+    depends_on: [kafka, postgres]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      PG_HOST: postgres
+      PG_DB: ${PG_DB:-urbanflow}
+      PG_USER: ${PG_USER:-urbanflow}
+      PG_PASSWORD: ${PG_PASSWORD:-urbanflow_dev}
+    volumes: ["./monitoring:/app/monitoring:ro"]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+
+  grafana:
+    image: grafana/grafana:latest
+    depends_on: [prometheus]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-grafana_dev}
+      GF_USERS_DEFAULT_THEME: light
+    ports: ["3000:3000"]
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+
 volumes:
+  promdata:
+  grafanadata:
   pgdata:
   kafkadata:
   miniodata:

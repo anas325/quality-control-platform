@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{targets: ["localhost:9090"]}]
+  - job_name: urbanflow-exporter
+    static_configs: [{targets: ["pipeline-exporter:9108"]}]
+  # Each running Spark app serves its own metrics on the next free driver UI port (4040, 4041, ...).
+  - job_name: spark-drivers
+    metrics_path: /metrics/prometheus
+    static_configs: [{targets: ["spark-master:4040", "spark-master:4041", "spark-master:4042", "spark-master:4043"]}]

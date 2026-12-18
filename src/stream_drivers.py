@@ -66,6 +66,6 @@ def apply(batch_df, batch_id):
         conn.close()
 
 
-(drivers.writeStream.foreachBatch(apply)
+(drivers.writeStream.queryName("drivers_cdc").foreachBatch(apply)
  .option("checkpointLocation", f"{LAKE}/checkpoints/drivers")
  .trigger(processingTime="5 seconds").start().awaitTermination())
