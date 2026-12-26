@@ -1,0 +1,663 @@
+{
+ "uid": "urbanflow-qualite",
+ "title": "UrbanFlow qualité des données",
+ "tags": [
+  "urbanflow",
+  "qualite"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "refresh": "30s",
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "dataset",
+    "label": "Fichier",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "qualite"
+    },
+    "query": "SELECT DISTINCT dataset FROM quality.executions ORDER BY 1",
+    "refresh": 2,
+    "includeAll": true,
+    "multi": true,
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Dernier verdict",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT status FROM quality.executions WHERE id = (SELECT id FROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 1)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "OK": {
+         "color": "green",
+         "index": 0
+        },
+        "KO": {
+         "color": "red",
+         "index": 1
+        },
+        "ERREUR": {
+         "color": "orange",
+         "index": 2
+        }
+       }
+      }
+     ],
+     "noValue": "Aucun contrôle"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Score du dernier contrôle",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 5,
+    "y": 0,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT score_global FROM quality.executions WHERE id = (SELECT id FROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 1)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.8
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Règles non respectées",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT nb_echecs FROM quality.executions WHERE id = (SELECT id FROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 1)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Lignes mises à l'écart",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 0,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT nb_quarantaine FROM quality.executions WHERE id = (SELECT id FROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 1)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     },
+     "unit": "locale",
+     "noValue": "Non trié"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Fichier contrôlé",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 19,
+    "y": 0,
+    "w": 5,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT dataset FROM quality.executions WHERE id = (SELECT id FROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 1)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "text": {
+     "valueSize": 18
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "bargauge",
+   "title": "Score par dimension, dernier contrôle",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 10,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT initcap(CASE dimension WHEN 'completude' THEN 'complétude' WHEN 'unicite' THEN 'unicité' WHEN 'validite' THEN 'validité' WHEN 'coherence' THEN 'cohérence' WHEN 'actualite' THEN 'actualité' ELSE dimension END) AS dimension,\n  avg(succes::int)::float AS score\nFROM quality.resultats_regles WHERE execution_id = (SELECT id FROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 1) GROUP BY dimension ORDER BY 2, 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 0,
+     "min": 0,
+     "max": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.8
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": true,
+     "fields": ""
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Évolution du score",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 4,
+    "w": 14,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "time_series",
+     "rawSql": "SELECT executed_at AS time, dataset AS metric, score_global AS score\nFROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "min": 0,
+     "max": 1,
+     "custom": {
+      "drawStyle": "line",
+      "showPoints": "always",
+      "pointSize": 8,
+      "lineWidth": 2
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "table",
+   "title": "Règles non respectées, dernier contrôle",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT details->>'description' AS \"Règle\", dimension AS \"Dimension\", severite AS \"Gravité\", nb_valeurs_inattendues AS \"Lignes en défaut\"\nFROM quality.resultats_regles WHERE execution_id = (SELECT id FROM quality.executions WHERE status <> 'ERREUR' AND dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 1) AND NOT succes ORDER BY severite DESC, nb_valeurs_inattendues DESC"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "Aucune"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Règle"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 620
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Historique des contrôles",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "qualite"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "qualite"
+     },
+     "editorMode": "code",
+     "rawQuery": true,
+     "format": "table",
+     "rawSql": "SELECT executed_at AS \"Date\", dataset AS \"Fichier\", status AS \"Verdict\", score_global AS \"Score\", nb_lignes AS \"Lignes\", nb_quarantaine AS \"Mises à l'écart\", nb_echecs AS \"Règles en échec\", alerte_le AS \"Alerte envoyée\", coalesce(rapport_url, '') AS \"Rapport\", message AS \"Erreur technique\"\nFROM quality.executions WHERE dataset IN (${dataset:sqlstring}) AND $__timeFilter(executed_at) ORDER BY executed_at DESC LIMIT 500"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Date"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 165
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Fichier"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 210
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Verdict"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "OK": {
+            "color": "green",
+            "index": 0
+           },
+           "KO": {
+            "color": "red",
+            "index": 1
+           },
+           "ERREUR": {
+            "color": "orange",
+            "index": 2
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       },
+       {
+        "id": "custom.width",
+        "value": 85
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Score"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percentunit"
+       },
+       {
+        "id": "decimals",
+        "value": 0
+       },
+       {
+        "id": "custom.width",
+        "value": 70
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Alerte envoyée"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 165
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Lignes"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "locale"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Mises à l'écart"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "locale"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Rapport"
+      },
+      "properties": [
+       {
+        "id": "links",
+        "value": [
+         {
+          "title": "Ouvrir le rapport",
+          "url": "${__value.raw}",
+          "targetBlank": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {}
+  }
+ ]
+}

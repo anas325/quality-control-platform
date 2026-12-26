@@ -1,0 +1,10 @@
+[
+  {"id": "table_non_vide", "description": "La table contient au moins une ligne", "dimension": "completude", "severite": "bloquant", "regle": "expect_table_row_count_to_be_between", "parametres": {"min_value": 1}},
+  {"id": "zone_remplie", "description": "La zone est remplie", "dimension": "completude", "severite": "bloquant", "regle": "expect_column_values_to_not_be_null", "parametres": {"column": "zone_id"}},
+  {"id": "revenu_rempli", "description": "Le revenu est rempli", "dimension": "completude", "severite": "bloquant", "regle": "expect_column_values_to_not_be_null", "parametres": {"column": "revenue"}},
+  {"id": "zone_heure_unique", "description": "Une zone a une seule ligne par heure", "dimension": "unicite", "severite": "bloquant", "regle": "expect_compound_columns_to_be_unique", "parametres": {"column_list": ["zone_id", "hour_start"]}},
+  {"id": "zone_valide", "description": "La zone est un nombre entre 1 et 265", "dimension": "validite", "severite": "bloquant", "regle": "expect_column_values_to_be_between", "parametres": {"column": "zone_id", "min_value": 1, "max_value": 265}},
+  {"id": "courses_positives", "description": "Il y a au moins une course par ligne", "dimension": "coherence", "severite": "bloquant", "regle": "expect_column_values_to_be_between", "parametres": {"column": "rides", "min_value": 1}},
+  {"id": "revenu_positif", "description": "Le revenu est positif", "dimension": "exactitude", "severite": "bloquant", "regle": "expect_column_values_to_be_between", "parametres": {"column": "revenue", "min_value": 0, "strict_min": true}},
+  {"id": "distance_moyenne", "description": "La distance moyenne est entre 0 et 200 miles", "dimension": "exactitude", "severite": "avertissement", "regle": "expect_column_values_to_be_between", "parametres": {"column": "avg_distance", "min_value": 0, "max_value": 200}}
+]

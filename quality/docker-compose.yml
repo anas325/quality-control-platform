@@ -1,0 +1,64 @@
+# Complète le docker-compose.yml du projet, sans le modifier. Depuis la racine :
+#   docker compose -f docker-compose.yml -f quality/docker-compose.yml up -d --build postgres airflow rapports mailpit grafana
+# Les chemins partent de la racine du projet.
+services:
+  airflow:
+    build:
+      context: ./quality
+      dockerfile: airflow/Dockerfile
+    image: urbanflow-airflow
+    command: standalone
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      # Pas de mot de passe : l'interface n'est ouverte que sur cet ordinateur (127.0.0.1).
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      PYTHONPATH: /opt/qualite/code
+      PYTHONDONTWRITEBYTECODE: "1"
+      QUALITE_PLANIFICATION: ${QUALITE_PLANIFICATION:-0 6 * * *}
+      QUALITE_RAPPORTS_URL: http://localhost:8088
+      PG_HOST: postgres
+      PG_DB: ${PG_DB:-urbanflow}
+      PG_USER: ${PG_USER:-urbanflow}
+      PG_PASSWORD: ${PG_PASSWORD:-urbanflow_dev}
+      # Sans réglage dans .env, les e-mails vont dans Mailpit, une fausse boîte de réception (localhost:8025).
+      QUALITE_SLACK_WEBHOOK: ${QUALITE_SLACK_WEBHOOK:-}
+      QUALITE_SMTP_HOST: ${QUALITE_SMTP_HOST:-mailpit}
+      QUALITE_SMTP_PORT: ${QUALITE_SMTP_PORT:-1025}
+      QUALITE_SMTP_TLS: ${QUALITE_SMTP_TLS:-non}
+      QUALITE_SMTP_USER: ${QUALITE_SMTP_USER:-}
+      QUALITE_SMTP_PASSWORD: ${QUALITE_SMTP_PASSWORD:-}
+      QUALITE_MAIL_DE: ${QUALITE_MAIL_DE:-qualite@urbanflow.local}
+      QUALITE_MAIL_A: ${QUALITE_MAIL_A:-equipe@urbanflow.local}
+    ports: ["127.0.0.1:8090:8080"]
+    volumes:
+      - ./quality:/opt/qualite/code:ro
+      - ./quality/airflow/dags:/opt/airflow/dags:ro
+      - ./quality/resultats:/opt/qualite/resultats
+      - ./data:/data:ro
+      - airflowdata:/opt/airflow
+    restart: unless-stopped
+
+  # Rend les rapports HTML accessibles par un lien.
+  rapports:
+    image: urbanflow-airflow
+    depends_on: [airflow]
+    entrypoint: ["python", "-m", "http.server", "8088", "--directory", "/rapports"]
+    ports: ["127.0.0.1:8088:8088"]
+    volumes: ["./quality/resultats/rapports:/rapports:ro"]
+    healthcheck: {disable: true}
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:8025:8025"]
+
+  grafana:
+    environment:
+      QUALITE_PG_DB: ${PG_DB:-urbanflow}
+      QUALITE_PG_PASSWORD: ${ANALYST_PASSWORD:-analyst_dev}
+
+volumes:
+  airflowdata:

@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Résultat de valider()",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "dataset": {
+          "type": "string"
+        },
+        "executed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+        },
+        "status": {
+          "enum": [
+            "OK",
+            "KO"
+          ]
+        },
+        "score_global": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "scores_par_dimension": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "nb_lignes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nb_regles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nb_echecs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resultats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "regle": {
+                "type": "string"
+              },
+              "colonne": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dimension": {
+                "enum": [
+                  "completude",
+                  "unicite",
+                  "validite",
+                  "coherence",
+                  "exactitude",
+                  "actualite"
+                ]
+              },
+              "severite": {
+                "enum": [
+                  "bloquant",
+                  "avertissement"
+                ]
+              },
+              "tolerance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "succes": {
+                "type": "boolean"
+              },
+              "nb_valeurs_inattendues": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "exemples": {
+                "type": "array",
+                "maxItems": 5
+              }
+            },
+            "required": [
+              "id",
+              "description",
+              "regle",
+              "colonne",
+              "dimension",
+              "severite",
+              "tolerance",
+              "succes",
+              "nb_valeurs_inattendues",
+              "exemples"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rapport_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "dataset",
+        "executed_at",
+        "status",
+        "score_global",
+        "scores_par_dimension",
+        "nb_lignes",
+        "nb_regles",
+        "nb_echecs",
+        "resultats",
+        "rapport_url"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "dataset": {
+          "type": "string"
+        },
+        "executed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+        },
+        "status": {
+          "const": "ERREUR"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "dataset",
+        "executed_at",
+        "status",
+        "message"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

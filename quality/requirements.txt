@@ -1,0 +1,7 @@
+great_expectations==1.25.0
+pandas==3.1.2
+pyarrow==27.0.0
+jsonschema==4.26.0
+psycopg2-binary==2.9.13
+pytest==9.2.0
+pytest-cov==7.1.0
