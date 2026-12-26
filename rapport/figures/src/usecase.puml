@@ -1,0 +1,38 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "Exploitant\n(régulateur VTC)" as EX
+actor "Analyste\nde données" as AN
+actor "Ingénieur\nde données" as IN
+actor "Chauffeur" as CH
+actor "Source de\nréservations" as SR
+rectangle UrbanFlow {
+ usecase "Consulter la demande par zone" as U1
+ usecase "Identifier les zones en tension" as U2
+ usecase "Consulter les prévisions\n(à réaliser)" as U3
+ usecase "Analyser l'historique" as U4
+ usecase "Entraîner et évaluer le modèle\n(à réaliser)" as U5
+ usecase "Charger l'historique et le contexte" as U6
+ usecase "Rejouer le journal Kafka" as U7
+ usecase "Superviser le pipeline" as U8
+ usecase "Purger les données expirées" as U9
+ usecase "Mettre à jour son statut" as U10
+ usecase "Publier une réservation" as U11
+ usecase "S'authentifier" as U0
+}
+EX --> U1
+EX --> U2
+EX --> U3
+AN --> U4
+AN --> U5
+IN --> U6
+IN --> U7
+IN --> U8
+IN --> U9
+CH --> U10
+SR --> U11
+U1 ..> U0 : <<include>>
+U4 ..> U0 : <<include>>
+U8 ..> U0 : <<include>>
+U2 ..> U1 : <<extend>>
+@enduml

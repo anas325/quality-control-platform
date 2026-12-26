@@ -1,0 +1,24 @@
+@startuml
+!include _style.iuml
+skinparam wrapWidth 340
+start
+:Lire la table des zones TLC;
+:Écrire ref.zones (lac et PostgreSQL);
+while (Fichier mensuel restant ?) is (oui)
+ :Lire le fichier Parquet;
+ :Harmoniser les types de colonnes;
+ :Écarter les dates hors du mois;
+endwhile (non)
+:Unir les mois;
+:Filtrer zones, montants, distances et durées;
+:Supprimer les doublons;
+:Écrire silver/trips partitionné par jour;
+:Agréger par zone et par heure;
+fork
+ :Écrire gold/zone_demand_hourly;
+fork again
+ :Écrire serving.zone_demand_history;
+end fork
+:Charger la météo et les jours fériés;
+stop
+@enduml

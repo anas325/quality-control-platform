@@ -1,0 +1,17 @@
+@startuml
+!include _style.iuml
+left to right direction
+object ":replay_producer" as P
+object ":Kafka" as K
+object ":stream_rides" as S
+object ":ref.zones (CSV)" as Z
+object ":LacS3" as L
+object ":PostgreSQL" as G
+object ":Exploitant" as E
+P --> K : 1 : produce(course)
+S --> K : 2 : lire(offsets)
+S --> Z : 3 : joindre(pu_zone)
+S --> L : 4 : ajouter(bronze)
+S --> G : 5 : upsert(demande)
+E --> G : 6 : lire(v_zone_tension)
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include _style.iuml
+actor "Ingénieur\nde données" as I
+participant "spark-submit" as X
+participant "stream_rides\n~--scheme borough" as S
+queue "Kafka\nrides.bookings" as K
+database "Lac S3\ncheckpoints" as C
+database "PostgreSQL\nserving" as G
+I -> X : options ~--from-beginning et ~--no-bronze
+create S
+X -> S : démarrer l'application
+S -> C : créer rides_borough
+S -> K : positionner au plus ancien offset
+loop jusqu'à la fin du journal
+ K --> S : au plus 200 000 messages
+ S -> S : zone_key = arrondissement
+ S -> G : upsert(zone_scheme = borough)
+ S -> C : enregistrer les offsets
+end
+I -> G : comparer taxi_zone et borough
+G --> I : les deux découpages coexistent
+@enduml

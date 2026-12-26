@@ -1,0 +1,22 @@
+# (clé, type, texte) ; la numérotation suit l'ordre d'apparition dans le rapport
+REFS = {
+ "moreira": ("B", "MOREIRA-MATIAS, Luis, GAMA, João, FERREIRA, Michel, MENDES-MOREIRA, João, DAMAS, Luis. « Predicting Taxi–Passenger Demand Using Streaming Data », IEEE Transactions on Intelligent Transportation Systems, vol. 14, n° 3, 2013, p. 1393-1402."),
+ "lin": ("B", "LIN, Jimmy. « The Lambda and the Kappa », IEEE Internet Computing, vol. 21, n° 5, 2017, p. 60-66."),
+ "crisp": ("B", "CHAPMAN, Pete, CLINTON, Julian, KERBER, Randy, KHABAZA, Thomas, REINARTZ, Thomas, SHEARER, Colin, WIRTH, Rüdiger. « CRISP-DM 1.0 : Step-by-step data mining guide », SPSS, 2000."),
+ "roques": ("B", "ROQUES, Pascal. « UML 2 par la pratique : études de cas et exercices corrigés », Paris, Eyrolles, 6e édition, 2008, 368 pages."),
+ "friedman": ("B", "FRIEDMAN, Jerome H. « Greedy Function Approximation: A Gradient Boosting Machine », The Annals of Statistics, vol. 29, n° 5, 2001, p. 1189-1232."),
+ "armbrust": ("B", "ARMBRUST, Michael, DAS, Tathagata, TORRES, Joseph et al. « Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark », Proceedings of SIGMOD 2018, New York, ACM, 2018, p. 601-613."),
+ "rgpd": ("B", "PARLEMENT EUROPÉEN ET CONSEIL. « Règlement (UE) 2016/679 du 27 avril 2016 » (RGPD), Journal officiel de l'Union européenne, 2016. https://eur-lex.europa.eu/eli/reg/2016/679/oj"),
+ "tlc": ("N", "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page : données des courses de taxi de New York et table des zones."),
+ "kreps": ("N", "https://www.oreilly.com/radar/questioning-the-lambda-architecture/ : article de Jay Kreps (2014) qui critique Lambda et propose l'architecture Kappa."),
+ "plantuml": ("N", "https://plantuml.com/fr/ : syntaxe des diagrammes UML décrits en texte."),
+ "sparkss": ("N", "https://spark.apache.org/docs/3.5.3/structured-streaming-programming-guide.html : traitement en flux avec Spark, fenêtres et filigranes."),
+ "debezium": ("N", "https://debezium.io/documentation/reference/2.7/connectors/postgresql.html : capture des changements dans PostgreSQL."),
+ "openmeteo": ("N", "https://open-meteo.com/en/docs/historical-weather-api : données météorologiques historiques par heure."),
+ "mllib": ("N", "https://spark.apache.org/docs/3.5.3/ml-classification-regression.html : algorithmes de régression de Spark MLlib, dont les GBT."),
+ "mlflow": ("N", "https://mlflow.org/docs/latest/ : suivi des expériences et gestion des modèles."),
+ "kafka": ("N", "https://kafka.apache.org/38/documentation.html : fonctionnement et configuration de Kafka 3.8."),
+ "pglogical": ("N", "https://www.postgresql.org/docs/16/logicaldecoding.html : décodage logique du journal de PostgreSQL 16."),
+ "prometheus": ("N", "https://prometheus.io/docs/introduction/overview/ : collecte et interrogation de métriques."),
+ "compose": ("N", "https://docs.docker.com/compose/ : description et démarrage d'applications à plusieurs conteneurs."),
+}

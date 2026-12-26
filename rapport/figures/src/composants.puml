@@ -1,0 +1,48 @@
+@startuml
+!include _style.iuml
+skinparam componentStyle uml2
+package "Sources" {
+ [replay_producer] as RP
+ [driver_simulator] as DS
+ [load_context] as LC
+}
+package "Transport" {
+ [Debezium] as DB
+ queue "Kafka" as K
+}
+package "Traitement (Spark)" {
+ [stream_rides] as SR
+ [stream_drivers] as SD
+ [batch_history] as BH
+ [Modèle GBT\n(à réaliser)] as ML
+}
+package "Stockage" {
+ database "PostgreSQL" as PG
+ database "Lac S3" as S3
+}
+package "Restitution" {
+ [pipeline-exporter] as EX
+ [Prometheus] as PR
+ [Grafana] as GR
+ [Tableau de bord\n(à réaliser)] as TB
+}
+RP --> K : JSON
+DS --> PG : SQL
+LC --> PG : SQL
+PG --> DB : WAL
+DB --> K : JSON
+K --> SR
+K --> SD
+SR --> PG : upsert
+SD --> PG : upsert
+SR --> S3 : Parquet
+SD --> S3 : Parquet
+BH --> S3 : Parquet
+BH --> PG : JDBC
+PG ..> ML
+ML ..> PG
+PG --> EX
+EX --> PR : HTTP
+PR --> GR : PromQL
+PG ..> TB
+@enduml

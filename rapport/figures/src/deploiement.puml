@@ -1,0 +1,34 @@
+@startuml
+!include _style.iuml
+skinparam nodesep 25
+node "Poste de développement (Windows 11)" {
+ node "Navigateur" as NAV
+ node "Docker Desktop (réseau urbanflow_default)" {
+  node "kafka\n:9094" as K
+  node "connect (Debezium)\n:8083" as C
+  node "postgres\n:5432" as P
+  node "minio (RustFS)\n:9000 / :9001" as M
+  node "spark-master\n:8080 / :7077 / :4040" as SM
+  node "spark-worker\n4 cœurs, 4 Go" as SW
+  node "pipeline-exporter\n:9108" as E
+  node "prometheus\n:9090" as PR
+  node "grafana\n:3000" as G
+  node "pgadmin\n:5050" as PA
+ }
+}
+NAV -- G : HTTP
+NAV -- PA : HTTP
+G -- PR : HTTP
+PR -- E : HTTP
+PR -- SM : HTTP
+PA -- P : TCP
+E -- P : TCP
+E -- K : TCP
+SM -- SW : RPC
+SM -- P : SQL
+SW -- K : TCP
+SW -- P : JDBC
+SW -- M : S3A
+C -- K : TCP
+C -- P : réplication
+@enduml

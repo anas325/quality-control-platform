@@ -1,0 +1,94 @@
+@startuml
+!include _style.iuml
+hide circle
+skinparam nodesep 45
+class Zone {
+ location_id : integer
+ borough : text
+ zone : text
+ service_zone : text
+ --
+ calculerOffre() : integer
+ estEnTension() : boolean
+}
+class Chauffeur {
+ driver_id : integer
+ full_name : text
+ phone : text
+ status : text
+ zone_id : integer
+ updated_at : timestamptz
+ --
+ changerStatut(status)
+ changerZone(zone_id)
+}
+class EtatChauffeur {
+ driver_key : text
+ status : text
+ zone_id : integer
+ updated_at : timestamptz
+ ingested_at : timestamptz
+ --
+ pseudonymiser(driver_id, sel)
+ upsert()
+}
+class Course {
+ ride_id : string
+ pickup_ts : timestamp
+ dropoff_ts : timestamp
+ pu_zone : integer
+ do_zone : integer
+ passengers : integer
+ distance : double
+ fare : double
+ total_amount : double
+ --
+ publier(topic)
+}
+class DemandeHoraire {
+ zone_scheme : text
+ zone_key : text
+ window_start : timestamp
+ rides : bigint
+ revenue : double
+ avg_fare : double
+ updated_at : timestamptz
+ --
+ agreger(courses)
+ upsert()
+}
+class DemandeHistorique {
+ zone_id : integer
+ hour_start : timestamp
+ rides : bigint
+ revenue : double
+ avg_fare : double
+ avg_distance : double
+ --
+ agreger(courses)
+}
+class MeteoHoraire {
+ hour_start : timestamp
+ temperature_c : double
+ precipitation_mm : double
+ snowfall_cm : double
+ wind_kmh : double
+ weather_code : integer
+ --
+ charger(debut, fin)
+}
+class JourFerie {
+ holiday_date : date
+ name : text
+ --
+ charger(annee)
+}
+Chauffeur "1" -- "0..1" EtatChauffeur : pseudonymisé en >
+Zone "1" -- "0..*" EtatChauffeur : localise >
+Zone "1" -- "0..*" Course : départ >
+Course "1..*" -- "1" DemandeHoraire : alimente >
+Course "1..*" -- "1" DemandeHistorique : alimente >
+Zone "1" -- "0..*" DemandeHistorique
+MeteoHoraire "0..1" -- "0..*" DemandeHistorique : même heure
+JourFerie "0..1" -- "0..*" DemandeHistorique : même jour
+@enduml

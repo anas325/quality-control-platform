@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+skinparam nodesep 18
+skinparam ranksep 25
+package "Architecture Lambda" {
+ rectangle "Événements" as e1
+ rectangle "Couche batch\n(code 1)" as b
+ rectangle "Couche vitesse\n(code 2)" as v
+ rectangle "Couche de service\n(fusion des deux vues)" as s1
+ e1 --> b
+ e1 --> v
+ b --> s1
+ v --> s1
+}
+package "Architecture Kappa" {
+ rectangle "Événements" as e2
+ rectangle "Journal rejouable\n(Kafka)" as k
+ rectangle "Traitement en flux\n(code unique)" as f
+ rectangle "Couche de service" as s2
+ e2 --> k
+ k --> f
+ f --> s2
+ f ..> k : rejeu
+}
+@enduml

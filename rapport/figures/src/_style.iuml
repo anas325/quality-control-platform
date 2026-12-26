@@ -1,0 +1,8 @@
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Liberation Serif
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam dpi 170
+skinparam wrapWidth 230
+skinparam packageStyle rectangle

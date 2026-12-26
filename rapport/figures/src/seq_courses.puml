@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+participant "replay_producer" as P
+queue "Kafka\nrides.bookings" as K
+participant "stream_rides\n(Spark)" as S
+database "Lac S3\nbronze" as L
+database "PostgreSQL\nserving" as G
+loop pour chaque course triée par heure de départ
+ P ->> K : produce(clé = zone, JSON)
+end
+loop toutes les 5 secondes (micro-lot)
+ S -> K : lire les nouveaux offsets
+ K --> S : événements
+ S -> S : from_json() et jointure des zones
+ S -> S : withWatermark(2 h), dropDuplicates()
+ S -> S : agrégation par fenêtre d'une heure
+ alt lignes à écrire
+  S -> G : INSERT ... ON CONFLICT DO UPDATE
+  G --> S : validation
+ end
+end
+loop toutes les 30 secondes
+ S ->> L : ajout des événements bruts (Parquet)
+end
+@enduml

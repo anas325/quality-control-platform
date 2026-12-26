@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+actor Chauffeur as C
+database "PostgreSQL\nops.drivers" as O
+participant "Debezium" as D
+queue "Kafka\npg.ops.drivers" as K
+participant "stream_drivers\n(Spark)" as S
+database "PostgreSQL\nserving.driver_state" as G
+C -> O : UPDATE status, zone_id
+O --> C : validation
+O ->> D : journal WAL (pgoutput)
+D -> D : exclure full_name et phone
+D ->> K : événement JSON (op, ts_ms)
+loop toutes les 5 secondes
+ S -> K : lire les nouveaux offsets
+ K --> S : événements
+ S -> S : sha256(sel + driver_id)
+ S -> S : garder le dernier état par chauffeur
+ alt mise à jour
+  S -> G : upsert(driver_key, status, zone_id)
+ else suppression à la source
+  S -> G : DELETE driver_key
+ end
+end
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include _style.iuml
+actor "Analyste" as A
+participant "Entraînement\n(Spark MLlib)" as T
+database "PostgreSQL\nserving" as G
+participant "MLflow" as M
+participant "Tableau\nde bord" as D
+A -> T : lancer l'entraînement
+T -> G : lire v_demand_features
+G --> T : demande, calendrier, météo
+T -> T : ajouter retards et moyennes mobiles
+T -> T : découpage temporel apprentissage / test
+loop pour chaque jeu d'hyperparamètres
+ T -> T : ajuster GBTRegressor
+ T -> M : enregistrer paramètres, RMSE, MAE
+end
+T -> M : publier le meilleur modèle
+T -> G : écrire les prévisions H+1
+D -> G : lire prévisions et réalité
+G --> D : séries par zone
+D --> A : comparaison affichée
+@enduml

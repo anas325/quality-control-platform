@@ -1,0 +1,14 @@
+@startuml
+!include _style.iuml
+hide empty description
+state "Disponible\n(available)" as A
+state "Occupé\n(busy)" as B
+state "Hors ligne\n(offline)" as O
+[*] --> O : inscription
+O --> A : connexion
+A --> B : course acceptée
+B --> A : course terminée
+A --> O : déconnexion
+B --> O : fin de service
+O --> [*] : suppression du compte
+@enduml

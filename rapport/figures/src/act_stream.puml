@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+skinparam wrapWidth 340
+start
+:Recevoir un événement de course;
+if (JSON valide et ride_id présent ?) then (non)
+ :Ignorer;
+ stop
+else (oui)
+endif
+:Associer la zone de départ;
+if (Heure antérieure au filigrane ?) then (oui)
+ :Écarter de l'agrégat\n(conservé dans bronze);
+ stop
+else (non)
+endif
+if (Course déjà vue ?) then (oui)
+ :Ignorer le doublon;
+ stop
+else (non)
+endif
+:Mettre à jour la fenêtre horaire de la zone;
+:Écrire l'agrégat dans PostgreSQL;
+stop
+@enduml

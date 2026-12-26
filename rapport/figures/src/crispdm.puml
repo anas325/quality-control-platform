@@ -1,0 +1,18 @@
+@startuml
+!include _style.iuml
+hide empty description
+state "Compréhension\ndu métier" as A
+state "Compréhension\ndes données" as B
+state "Préparation\ndes données" as C
+state "Modélisation" as D
+state "Évaluation" as E
+state "Déploiement" as F
+A -right-> B
+B -left-> A
+B -down-> C
+C -down-> D
+D -up-> C
+D -left-> E
+E -up-> A
+E -left-> F
+@enduml
