@@ -34,8 +34,12 @@ docker compose run --rm tools python /app/scripts/driver_simulator.py --rate 20
 docker compose run --rm tools python /app/scripts/replay_producer.py --speedup 3600   # 1h of rides / second
 ```
 
+Shortcut for steps 2-3 (idempotent): `.\scripts\start_streaming.ps1` (options: `-NoReplay`, `-NoDrivers`, `-Speedup 600`, `-FromBeginning`).
+
 Monitoring: Grafana `localhost:3000` (user `admin`, password `GRAFANA_PASSWORD`, default in compose) -> dashboard *UrbanFlow pipeline health*; Prometheus `localhost:9090`.
 Metrics come from `monitoring/exporter.py` (Kafka offsets, Postgres freshness, CDC lag, Spark cluster, Debezium status) and Spark's own Prometheus servlet (streaming input/processing rate, batch latency; scraped on driver ports 4040-4043).
+
+pgAdmin: `localhost:5050` (`PGADMIN_EMAIL` / `PGADMIN_PASSWORD`, defaults in compose); the Postgres server is pre-registered, enter the `urbanflow` DB password when asked.
 
 UIs: Spark `localhost:8080`, S3 store (RustFS) console `localhost:9001`, Debezium `localhost:8083/connectors`. Postgres `localhost:5432`.
 

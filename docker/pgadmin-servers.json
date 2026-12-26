@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "UrbanFlow Postgres",
+      "Group": "UrbanFlow",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "urbanflow",
+      "Username": "urbanflow",
+      "SSLMode": "prefer"
+    }
+  }
+}
